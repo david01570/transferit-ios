@@ -1,0 +1,48 @@
+name: TransferIt
+options:
+  bundleIdPrefix: com.muse
+  deploymentTarget:
+    iOS: "17.0"
+  defaultConfig: Release
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    DEVELOPMENT_LANGUAGE: fr
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  TransferIt:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TransferIt
+        excludes:
+          - "Resources/Info.plist"
+          - "Resources/AppIcon-1024.png.b64"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.muse.transferit
+        PRODUCT_NAME: TransferIt
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: TransferIt/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        SWIFT_EMIT_LOC_STRINGS: NO
+        ENABLE_BITCODE: NO
+    preBuildScripts:
+      - name: Decode App Icon
+        script: |
+          /usr/bin/base64 -D -i "$SRCROOT/TransferIt/Resources/AppIcon-1024.png.b64" -o "$SRCROOT/TransferIt/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+        inputFiles:
+          - $(SRCROOT)/TransferIt/Resources/AppIcon-1024.png.b64
+        outputFiles:
+          - $(SRCROOT)/TransferIt/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+    scheme: {}
