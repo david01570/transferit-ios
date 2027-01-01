@@ -1,0 +1,45 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Archive unsigned
+        run: |
+          xcodebuild archive \
+            -project TransferIt.xcodeproj \
+            -scheme TransferIt \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/TransferIt.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            ONLY_ACTIVE_ARCH=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/TransferIt.xcarchive/Products/Applications/TransferIt.app Payload/
+          zip -qry TransferIt-1.0-NON-SIGNE.ipa Payload
+          ls -lh TransferIt-1.0-NON-SIGNE.ipa
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TransferIt-1.0-NON-SIGNE
+          path: TransferIt-1.0-NON-SIGNE.ipa
+          retention-days: 30
